@@ -1,19 +1,15 @@
 """
     We are given a matrix M of the order m x n, and we have to print its elements as we traverse it in spiral form.
 
-    Example:
-
-
-    matrix = [
-        [13, 14, 17, 27],
-        [81, 52, 31, 10],
-        [12, 55, 23, 78]
-    ]
-
-    Output: [13, 14, 17, 27, 10, 78, 23, 55, 12, 81, 52, 31]
-
-    TODO: This is the solution I presented in the interview. It can be improved because this solution would only work
-    with a matrix of the same dimensions as the given ones. It should work with every type of matrix.
+    >>> matrix = [
+    ...     [13, 14, 17, 27],
+    ...     [81, 52, 31, 10],
+    ...     [12, 55, 23, 78]
+    ... ]
+    >>> spiral_order(matrix)
+    [13, 14, 17, 27, 10, 78, 23, 55, 12, 81, 52, 31]
+    >>> matrix[-1]
+    [12, 55, 23, 78]
 """
 
 three_by_three = [
@@ -37,51 +33,59 @@ one_by_five = [
 
 
 def spiral_order(matrix):
-    """
-        Transform matrix into liist inn spiral order.
+    """Read a rectangular matrix in a clockwise spiral from the top left without changing it.
 
-        Parameters
-        ----------
-        matrix : List(List())
-            Matrix to be transformed to spiral form.
+    >>> spiral_order([])
+    []
+    >>> spiral_order([[]])
+    []
+    >>> spiral_order([[1, 2, 3]])
+    [1, 2, 3]
+    >>> spiral_order([[1], [2], [3]])
+    [1, 2, 3]
+    >>> spiral_order([[1, 2, 3], [4, 5, 6], [7, 8, 9], [10, 11, 12]])
+    [1, 2, 3, 6, 9, 12, 11, 10, 7, 4, 5, 8]
+    >>> spiral_order([[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16]])
+    [1, 2, 3, 4, 8, 12, 16, 15, 14, 13, 9, 5, 6, 7, 11, 10]
     """
+    if not matrix or not matrix[0]:
+        return []
+
     result = []
-    reversed_last_row = matrix[-1]
-    reversed_matrix = list(matrix)
-    saved_i = 0
+    top, bottom = 0, len(matrix) - 1
+    left, right = 0, len(matrix[0]) - 1
 
-    reversed_last_row.reverse()
-    reversed_matrix.reverse()
+    # Move each boundary inward after visiting its edge.
+    while top <= bottom and left <= right:
+        for col in range(left, right + 1):
+            result.append(matrix[top][col])
+        top += 1
 
-    for elem in matrix[0]:
-        result.append(elem)
+        for row in range(top, bottom + 1):
+            result.append(matrix[row][right])
+        right -= 1
 
-    result.pop()
+        # A final single row or column is already complete.
+        if top > bottom or left > right:
+            break
 
-    for elem in matrix:
-        result.append(elem[-1])
+        for col in range(right, left - 1, -1):
+            result.append(matrix[bottom][col])
+        bottom -= 1
 
-    if len(matrix[-1]) > 1:
-        result.pop()
-
-        for elem in reversed_last_row:
-            result.append(elem)
-
-        if len(matrix) > 2:
-            for i in range(1, len(matrix) - 1):
-                result.append(reversed_matrix[i][0])
-                saved_i = i
-
-            result.append(matrix[saved_i][1])
+        for row in range(bottom, top - 1, -1):
+            result.append(matrix[row][left])
+        left += 1
 
     return result
 
 
-print(spiral_order(three_by_three))
-# [1, 2, 3, 6, 9, 8, 7, 4, 5]
+if __name__ == "__main__":
+    print(spiral_order(three_by_three))
+    # [1, 2, 3, 6, 9, 8, 7, 4, 5]
 
-print(spiral_order(five_by_two))
-# [1, 2, 3, 4, 5, 10, 9, 8, 7, 6]
+    print(spiral_order(five_by_two))
+    # [1, 2, 3, 4, 5, 10, 9, 8, 7, 6]
 
-print(spiral_order(one_by_five))
-# [1, 2, 3, 4, 5]
+    print(spiral_order(one_by_five))
+    # [1, 2, 3, 4, 5]
